@@ -12,13 +12,13 @@
     "build": "cd frontend && npm install && npm run build"
   },
   "dependencies": {
-    "express": "4.17.2",
-    "link-preview-generator": "1.0.7"
+    "express": "^4.22.3",
+    "link-preview-js": "^5.0.0"
   },
   "engines": {
-    "node": "14.15.3"
+    "node": ">=22"
   },
   "devDependencies": {
-    "nodemon": "^2.0.15"
+    "nodemon": "^3.1.14"
   }
 }

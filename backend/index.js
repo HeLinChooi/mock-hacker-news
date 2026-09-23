@@ -1,5 +1,6 @@
 // server/index.js
 const path = require('path');
+const dns = require('dns').promises;
 const express = require("express");
 
 const PORT = process.env.PORT || 3001;
@@ -16,13 +17,26 @@ app.use(function(req, res, next) {
 
 const getPreviewData = async (url) => {
 
-  const linkPreviewGenerator = require("link-preview-generator");
+  const { getLinkPreview } = require("link-preview-js");
 
-  const previewData = await linkPreviewGenerator(
-    // "https://www.youtube.com/watch?v=8mqqY2Ji7_g"
-    url, ['--no-sandbox', '--disable-setuid-sandbox']
-  );
-  return previewData;
+  // Keep the same response shape that link-preview-generator returned
+  const preview = await getLinkPreview(url, {
+    timeout: 10000,
+    // Resolve the host first so the library can block requests to local addresses
+    resolveDNSHost: async (link) => {
+      const { address } = await dns.lookup(new URL(link).hostname);
+      return address;
+    },
+  });
+  const images = preview.images || [];
+  const favicons = preview.favicons || [];
+  return {
+    title: preview.title,
+    description: preview.description,
+    domain: new URL(preview.url).hostname,
+    img: images.length > 0 ? images[0] : null,
+    favicon: favicons.length > 0 ? favicons[0] : null,
+  };
 }
 
 // Have Node serve the files for our built React app
